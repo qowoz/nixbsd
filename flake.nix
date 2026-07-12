@@ -81,6 +81,28 @@
 
       checks.x86_64-linux = {
         treefmt = self.formatter.x86_64-linux.check self;
+      }
+      //
+        # use toplevel to avoid building the vm images
+        lib.mapAttrs' (name: attrs: lib.nameValuePair "${name}-toplevel" attrs.toplevel) (
+          lib.filterAttrs (
+            name: attrs:
+            attrs ? toplevel
+            && !(builtins.elem name
+              # broken configurations
+              [
+                "freebsd-jails"
+                "graphical"
+                "openbsd-base"
+                "openbsd-nginx"
+              ]
+            )
+          ) self.packages.x86_64-linux
+        )
+      // {
+        # build the netboot vm, it doesn't use an image,
+        # also ensures that the vm deps of the other configurations build
+        freebsd-netboot-vm = self.packages.x86_64-linux.freebsd-netboot.vm;
       };
 
       hydraJobs = lib.mapAttrs (
