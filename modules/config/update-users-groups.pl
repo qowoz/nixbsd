@@ -267,7 +267,7 @@ foreach my $u (@{$spec->{users}}) {
         $u->{change} = "";
     }
 
-    $u->{class} = "" unless defined $u->{class}; 
+    $u->{class} = "" unless defined $u->{class};
 
     $usersOut{$name} = $u;
 
@@ -289,7 +289,7 @@ foreach my $name (keys %usersCur) {
 }
 
 # Rewrite /etc/master.passwd. FIXME: acquire lock.
-@lines = map { join(":", $_->{name}, $_->{hashedPassword}, $_->{uid}, $_->{gid}, $_->{class}, $_->{change}, $_->{expires}, $_->{description}, $_->{home}, $_->{shell}) . "\n" }
+@lines = map { join(":", $_->{name}, (defined $_->{hashedPassword} ? $_->{hashedPassword} : "*"), $_->{uid}, $_->{gid}, $_->{class}, $_->{change}, $_->{expires}, $_->{description}, $_->{home}, $_->{shell}) . "\n" }
     (sort { $a->{uid} <=> $b->{uid} } (values %usersOut));
 updateFile($uidMapFile, to_json($uidMap, {canonical => 1}));
 updateFile("/etc/master.passwd", \@lines);
